@@ -1,0 +1,185 @@
+/* Cypher UI - Dark Mode Theme (VS Code Style) */
+
+/* Global Reset */
+QWidget {
+    background-color: #1E1E1E;
+    color: #CCCCCC;
+    font-family: 'Segoe UI', 'Inter', sans-serif;
+    font-size: 14px;
+    border: none;
+}
+
+/* -----------------------------------------------------
+   WINDOW & LAYOUT
+----------------------------------------------------- */
+QMainWindow {
+    background-color: #1E1E1E;
+}
+
+/* Top Bar */
+#TopBar {
+    background-color: #1E1E1E;
+    border-bottom: 1px solid #2D2D2D;
+    min-height: 48px;
+    max-height: 48px;
+}
+
+#LogoLabel {
+    color: #FFFFFF;
+    font-weight: bold;
+    font-size: 14px;
+    padding-left: 16px;
+}
+
+/* Status Indicators */
+#StatusIndicator {
+    background-color: #2D2D2D;
+    border-radius: 12px; /* Pill shape */
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #CCCCCC;
+}
+
+#StatusIndicator[state="listening"] {
+    background-color: rgba(0, 217, 163, 0.2);
+    color: #00D9A3; /* Green Accent */
+    border: 1px solid #00D9A3;
+}
+
+#StatusIndicator[state="thinking"] {
+    background-color: rgba(0, 102, 255, 0.2);
+    color: #0066FF; /* Blue Accent */
+    border: 1px solid #0066FF;
+}
+
+#StatusIndicator[state="executing"] {
+    background-color: rgba(255, 149, 0, 0.2);
+    color: #FF9500; /* Orange Accent */
+    border: 1px solid #FF9500;
+}
+
+/* -----------------------------------------------------
+   LEFT PANEL (Context)
+----------------------------------------------------- */
+#LeftPanel {
+    background-color: #252525;
+    border-right: 1px solid #2D2D2D;
+    min-width: 280px;
+    max-width: 280px;
+}
+
+QLabel#SectionHeader {
+    color: #707070;
+    font-size: 11px;
+    font-weight: bold;
+    text-transform: uppercase;
+    padding: 16px 16px 8px 16px;
+}
+
+QLabel#ContextItem {
+    color: #CCCCCC;
+    padding: 4px 16px;
+}
+
+QLabel#ContextValue {
+    color: #FFFFFF;
+    font-weight: bold;
+}
+
+/* Progress Bar (System Stats) */
+QProgressBar {
+    background-color: #333333;
+    border: none;
+    border-radius: 2px;
+    height: 4px;
+    text-align: right;
+    margin: 0px 16px;
+}
+
+QProgressBar::chunk {
+    background-color: #00D9A3;
+    border-radius: 2px;
+}
+
+/* -----------------------------------------------------
+   MAIN WORKSPACE (Chat)
+----------------------------------------------------- */
+#Workspace {
+    background-color: #1A1A1A;
+}
+
+QScrollArea {
+    border: none;
+    background-color: transparent;
+}
+
+QWidget#ChatContainer {
+    background-color: transparent;
+}
+
+/* User Message */
+QLabel#UserMessage {
+    color: #FFFFFF;
+    background-color: #252525;
+    border-radius: 8px;
+    padding: 12px;
+    margin: 8px 24px;
+}
+
+/* Cypher Message */
+QLabel#CypherMessage {
+    color: #CCCCCC;
+    background-color: transparent;
+    padding: 12px;
+    margin: 8px 24px;
+    border-left: 2px solid #00D9A3;
+}
+
+/* Action Log */
+QLabel#ActionLog {
+    color: #00D9A3;
+    font-size: 12px;
+    font-family: 'Consolas', monospace;
+    margin-left: 36px;
+}
+
+/* -----------------------------------------------------
+   BOTTOM COMMAND BAR
+----------------------------------------------------- */
+#CommandBar {
+    background-color: #202020;
+    border-top: 1px solid #2D2D2D;
+    min-height: 64px;
+    max-height: 64px;
+}
+
+QLineEdit {
+    background-color: #2D2D2D;
+    color: #FFFFFF;
+    border: 1px solid #3C3C3C;
+    border-radius: 6px;
+    padding: 8px 12px;
+    font-size: 14px;
+    selection-background-color: #0066FF;
+}
+
+QLineEdit:focus {
+    border: 1px solid #0066FF; /* Focus Blue */
+    background-color: #333333;
+}
+
+/* Icons */
+QPushButton#IconButton {
+    background-color: transparent;
+    border: none;
+    border-radius: 4px;
+    padding: 4px;
+}
+
+QPushButton#IconButton:hover {
+    background-color: #333333;
+}
+
+QPushButton#IconButton:checked {
+    color: #00D9A3; /* Active Green */
+}

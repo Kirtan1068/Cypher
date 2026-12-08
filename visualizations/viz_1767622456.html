@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Topology Visualization</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #1e1e1e; /* Dark Mode Background */
+            color: #ffffff; /* Dark Mode Text */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        h1 {
+            color: #00ffcc; /* Accent color */
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px rgba(0, 255, 204, 0.5);
+        }
+
+        #anim-container {
+            width: 700px;
+            height: 450px;
+            background-color: #2a2a2a;
+            border: 2px solid #00ffcc;
+            border-radius: 10px;
+            position: relative;
+            margin-bottom: 40px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+            overflow: hidden; /* Ensure nothing goes out */
+        }
+
+        .node, .central-device {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: #3a3a3a;
+            border: 2px solid #00ffcc;
+            color: #ffffff;
+            font-weight: bold;
+            font-size: 14px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0, 255, 204, 0.4);
+            transition: all 0.8s ease-in-out; /* For smooth initial placement */
+            padding: 5px; /* Ensure text fits */
+            box-sizing: border-box; /* Include padding in width/height */
+        }
+
+        .node {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%; /* Circle shape */
+            font-size: 13px;
+        }
+        .node span.label {
+            margin-top: 2px;
+            font-size: 10px;
+            color: #ccc;
+        }
+
+        .central-device {
+            width: 130px;
+            height: 80px;
+            border-radius: 15px; /* Rounded rectangle */
+            background-color: #1a1a1a;
+            border-color: #00ffcc;
+            font-size: 16px;
+            padding: 10px;
+        }
+        .central-device span.label {
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        #data-packet {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background-color: #ff5555; /* Default packet color */
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ff5555;
+            opacity: 0; /* Start hidden */
+            transition: all 1s ease-in-out; /* This is for the movement */
+            z-index: 10;
+        }
+        #data-packet.sending {
+            background-color: #00ffcc; /* Change color when actively sending */
+            box-shadow: 0 0 8px #00ffcc;
+        }
+
+
+        #explanation {
+            width: 700px;
+            background-color: #2a2a2a;
+            border: 2px solid #00ffcc;
+            border-radius: 10px;
+            padding: 25px;
+            box-shadow: 0 0 20px rgba(0, 255, 204, 0.3);
+            line-height: 1.6;
+            margin-top: 20px;
+        }
+
+        #explanation h3, #explanation h4 {
+            color: #00ffcc;
+            margin-top: 0;
+            text-shadow: 0 0 8px rgba(0, 255, 204, 0.5);
+        }
+
+        #explanation p {
+            margin-bottom: 15px;
+        }
+
+        #explanation ul {
+            list-style-type: disc;
+            margin-left: 20px;
+            padding-left: 0;
+        }
+
+        #explanation ul li {
+            margin-bottom: 8px;
+        }
+
+        .highlight {
+            color: #00ffcc;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Star Topology: A Visual Explanation</h1>
+
+    <div id="anim-container">
+        <div id="central-device" class="central-device">
+            Hub / Switch<span class="label"> (Central Device)</span>
+        </div>
+        <div id="node1" class="node">
+            Computer 1<span class="label"> (Workstation)</span>
+        </div>
+        <div id="node2" class="node">
+            Computer 2<span class="label"> (Server)</span>
+        </div>
+        <div id="node3" class="node">
+            Computer 3<span class="label"> (Printer)</span>
+        </div>
+        <div id="node4" class="node">
+            Computer 4<span class="label"> (Laptop)</span>
+        </div>
+        <div id="data-packet"></div>
+    </div>
+
+    <div id="explanation">
+        <h3>How it Works</h3>
+        <p>A <span class="highlight">Star Topology</span> is one of the most common network configurations. In this setup, every device in the network is connected to a central device, such as a <span class="highlight">hub</span> or a <span class="highlight">switch</span>.</p>
+        <p>Imagine the central device as the "traffic controller" for all data. When one device wants to send data to another, it first sends the data to the central device. The central device then forwards that data to the intended recipient.</p>
+
+        <h4>Key Characteristics:</h4>
+        <ul>
+            <li><span class="highlight">Centralized Connection:</span> All nodes are directly connected to a single central device.</li>
+            <li><span class="highlight">Point-to-Point Links:</span> Each connection is a dedicated link between a node and the central device.</li>
+            <li><span class="highlight">Data Flow:</span> Data from any node must pass through the central device to reach another node.</li>
+        </ul>
+
+        <h4>Advantages:</h4>
+        <ul>
+            <li><span class="highlight">Easy to Install and Manage:</span> Simple to add, remove, or relocate devices without affecting the rest of the network.</li>
+            <li><span class="highlight">Fault Isolation:</span> If one cable or device fails, only that specific connection is affected. The rest of the network continues to function.</li>
+            <li><span class="highlight">Easy Troubleshooting:</span> Identifying cable or device issues is straightforward as each connection is independent.</li>
+        </ul>
+
+        <h4>Disadvantages:</h4>
+        <ul>
+            <li><span class="highlight">Single Point of Failure:</span> If the central device (hub/switch) fails, the entire network goes down.</li>
+            <li><span class="highlight">More Cabling:</span> Requires more cable length compared to a bus topology, as each device needs its own cable to the central point.</li>
+            <li><span class="highlight">Performance Dependent:</span> The performance of the network heavily relies on the capacity and efficiency of the central device.</li>
+        </ul>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const animContainer = document.getElementById('anim-container');
+            const centralDevice = document.getElementById('central-device');
+            const nodes = {
+                node1: document.getElementById('node1'),
+                node2: document.getElementById('node2'),
+                node3: document.getElementById('node3'),
+                node4: document.getElementById('node4')
+            };
+            const dataPacket = document.getElementById('data-packet');
+
+            // Define coordinates for the center of each element within the anim-container
+            // animContainer: 700x450
+            
+            // Central Device: 130px width, 80px height
+            // Center X: 700/2 = 350
+            // Center Y: 450/2 = 225
+            centralDevice.style.left = `${350 - 130 / 2}px`; // 285px
+            centralDevice.style.top = `${225 - 80 / 2}px`;   // 185px
+
+            // Nodes: 100px width, 100px height. Arranged in a circle around the central device.
+            const centerX = 350; // Center of animContainer
+            const centerY = 225;
+            const radius = 170; // Radius from the center of the container to the center of each node
+
+            const nodePositions = [
+                { angle: 270, id: 'node1' }, // Top
+                { angle: 0,   id: 'node2' }, // Right
+                { angle: 90,  id: 'node3' }, // Bottom
+                { angle: 180, id: 'node4' }  // Left
+            ];
+
+            nodePositions.forEach(pos => {
+                const angleRad = pos.angle * Math.PI / 180;
+                const nodeCenterX = centerX + radius * Math.cos(angleRad);
+                const nodeCenterY = centerY + radius * Math.sin(angleRad);
+
+                // Adjust for element's own width/height to set top/left
+                nodes[pos.id].style.left = `${nodeCenterX - 100 / 2}px`; // Node width 100px
+                nodes[pos.id].style.top = `${nodeCenterY - 100 / 2}px`;  // Node height 100px
+            });
+            
+            // Get actual center coordinates after CSS applies positions
+            let centralCoords, nodeCenters = {};
+            // Small delay to ensure browser renders initial positions before getting them
+            const getElementCenter = (element) => {
+                const rect = element.getBoundingClientRect();
+                const containerRect = animContainer.getBoundingClientRect();
+                return {
+                    x: (rect.left + rect.right) / 2 - containerRect.left,
+                    y: (rect.top + rect.bottom) / 2 - containerRect.top
+                };
+            };
+
+            setTimeout(() => {
+                centralCoords = getElementCenter(centralDevice);
+                for (const nodeId in nodes) {
+                    nodeCenters[nodeId] = getElementCenter(nodes[nodeId]);
+                }
+            }, 100); // Allow browser to render positions
+
+            let currentAnimationStep = 0;
+            const animationSequence = [
+                { source: 'node1', dest: 'node3' },
+                { source: 'node4', dest: 'node2' },
+                { source: 'node2', dest: 'node1' },
+                { source: 'node3', dest: 'node4' }
+            ];
+
+            const segmentDuration = 1000; // ms for each segment of movement (node to central, central to node)
+            const pauseBetweenTransmissions = 1500; // ms pause between full transmissions
+
+            // Helper function to animate packet movement
+            const movePacket = (targetX, targetY, duration) => {
+                return new Promise(resolve => {
+                    // Set transition property for smooth movement
+                    dataPacket.style.transition = `all ${duration / 1000}s ease-in-out`;
+                    // Adjust packet position to its center (packet is 20x20)
+                    dataPacket.style.left = `${targetX - dataPacket.offsetWidth / 2}px`;
+                    dataPacket.style.top = `${targetY - dataPacket.offsetHeight / 2}px`;
+
+                    setTimeout(() => {
+                        resolve();
+                    }, duration);
+                });
+            };
+
+            const animateStarTopology = async () => {
+                // Ensure initial coordinates are loaded
+                if (!centralCoords || !nodeCenters.node1) {
+                    setTimeout(animateStarTopology, 100);
+                    return;
+                }
+
+                const { source, dest } = animationSequence[currentAnimationStep];
+                
+                dataPacket.classList.add('sending'); // Indicate sending state with color
+
+                // 1. Packet instantly appears at source node
+                dataPacket.style.opacity = '1';
+                await movePacket(nodeCenters[source].x, nodeCenters[source].y, 0); 
+
+                // 2. Move from source node to the central device
+                await movePacket(centralCoords.x, centralCoords.y, segmentDuration);
+                
+                // Optional: A brief pause at the central device for clarity
+                await new Promise(resolve => setTimeout(resolve, 500)); 
+
+                // 3. Move from central device to the destination node
+                await movePacket(nodeCenters[dest].x, nodeCenters[dest].y, segmentDuration);
+
+                // 4. Packet disappears
+                dataPacket.classList.remove('sending'); // Reset packet color
+                dataPacket.style.opacity = '0';
+
+                // Cycle to the next animation step
+                currentAnimationStep = (currentAnimationStep + 1) % animationSequence.length;
+
+                // Wait before starting the next animation sequence
+                setTimeout(animateStarTopology, pauseBetweenTransmissions);
+            };
+
+            // Start animation after a short delay to ensure all elements are positioned by CSS and JS has their coords
+            setTimeout(animateStarTopology, 1000);
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neural Network Explained</title>
+    <style>
+        /* --- General Dark Theme --- */
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: #1e1e1e; /* Dark background */
+            color: #ffffff; /* White text */
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            box-sizing: border-box;
+            line-height: 1.6;
+        }
+
+        h1 {
+            color: #00ffcc; /* Accent color for title */
+            margin-bottom: 40px;
+            text-align: center;
+            font-size: 2.5em;
+        }
+
+        /* --- Animation Container --- */
+        #anim-container {
+            position: relative;
+            width: 800px;
+            height: 400px;
+            border: 2px solid #00ffcc; /* Accent border */
+            border-radius: 10px;
+            background-color: #282c34; /* Slightly lighter dark for contrast */
+            margin-bottom: 40px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5); /* Glowing effect */
+            overflow: hidden; /* Ensures data packets stay within bounds */
+        }
+
+        /* --- Neuron Grouping and Positioning --- */
+        .neuron-group {
+            position: absolute;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around; /* Distribute neurons vertically */
+            height: 100%; /* Take full height of container */
+            padding: 20px 0; /* Vertical padding inside group */
+            box-sizing: border-box;
+        }
+
+        #input-layer-group { left: 50px; }
+        #hidden-layer-group { left: 350px; }
+        #output-layer-group { left: 650px; }
+
+        /* --- Individual Neuron Styles --- */
+        .neuron {
+            width: 60px;
+            height: 60px;
+            background-color: #00ffcc; /* Accent color */
+            border-radius: 50%; /* Circle shape */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: #1e1e1e; /* Dark text on accent background */
+            font-weight: bold;
+            font-size: 14px;
+            box-shadow: 0 0 8px rgba(0, 255, 204, 0.7); /* Subtle glow */
+            border: 2px solid #00ffcc;
+            box-sizing: border-box;
+            text-shadow: 0 0 2px rgba(0,0,0,0.3);
+        }
+
+        /* --- Layer Labels --- */
+        .neuron-label {
+            position: absolute;
+            top: 10px;
+            color: #ffffff;
+            font-size: 1.1em;
+            font-weight: bold;
+            text-shadow: 0 0 5px rgba(0, 255, 204, 0.5); /* Text glow */
+            text-align: center;
+            width: 100px; /* Give labels a fixed width for alignment */
+            transform: translateX(-50%); /* Center based on its own width */
+        }
+
+        /* Positioning labels relative to their group's center */
+        #input-layer-label { left: 80px; } /* 50px (group start) + 30px (half neuron width) */
+        #hidden-layer-label { left: 380px; }
+        #output-layer-label { left: 680px; }
+
+        /* --- Data Packet Animation --- */
+        .data-packet {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background-color: #ff6600; /* Distinct color for data flow */
+            border-radius: 50%;
+            box-shadow: 0 0 8px #ff6600;
+            z-index: 10; /* Ensure it's above other elements */
+            opacity: 0; /* Start hidden */
+            transition: transform 1.5s ease-in-out, opacity 0.3s ease-out; /* Smooth animation */
+        }
+
+        /* --- Explanation Section --- */
+        #explanation {
+            width: 800px;
+            background-color: #282c34; /* Same as container for consistency */
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 15px rgba(0, 255, 204, 0.5); /* Matching glow */
+        }
+
+        #explanation h3 {
+            color: #00ffcc;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+            text-align: center;
+        }
+
+        #explanation p, #explanation ul {
+            margin-bottom: 15px;
+            color: #e0e0e0; /* Slightly off-white for body text */
+        }
+
+        #explanation ul {
+            list-style: disc;
+            padding-left: 30px;
+        }
+
+        #explanation li {
+            margin-bottom: 10px;
+            color: #ccc;
+        }
+
+        #explanation strong {
+            color: #00ffcc; /* Accent color for key terms */
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h1>Understanding Neural Networks</h1>
+
+    <div id="anim-container">
+        <!-- Layer Labels -->
+        <div class="neuron-label" id="input-layer-label">Input Layer</div>
+        <div class="neuron-label" id="hidden-layer-label">Hidden Layer</div>
+        <div class="neuron-label" id="output-layer-label">Output Layer</div>
+
+        <!-- Input Layer Neurons -->
+        <div class="neuron-group" id="input-layer-group">
+            <div class="neuron" id="input-0">F1</div>
+            <div class="neuron" id="input-1">F2</div>
+            <div class="neuron" id="input-2">F3</div>
+        </div>
+
+        <!-- Hidden Layer Neurons -->
+        <div class="neuron-group" id="hidden-layer-group">
+            <div class="neuron" id="hidden-0">H1</div>
+            <div class="neuron" id="hidden-1">H2</div>
+            <div class="neuron" id="hidden-2">H3</div>
+            <div class="neuron" id="hidden-3">H4</div>
+        </div>
+
+        <!-- Output Layer Neurons -->
+        <div class="neuron-group" id="output-layer-group">
+            <div class="neuron" id="output-0">O1</div>
+            <div class="neuron" id="output-1">O2</div>
+        </div>
+
+        <!-- Data packet for animation -->
+        <div class="data-packet" id="data-pulse"></div>
+    </div>
+
+    <div id="explanation">
+        <h3>How a Neural Network Works</h3>
+        <p>Imagine a Neural Network as a smart system inspired by the human brain, designed to learn from data and make predictions or decisions. It's made of interconnected "neurons" organized into layers, each with a specific job:</p>
+        <ul>
+            <li>
+                <strong>Input Layer:</strong> This is where the network receives its raw information, like numbers, pixel values from an image, or text data. Each neuron here represents a specific piece of data or "feature" that the network will process.
+            </li>
+            <li>
+                <strong>Hidden Layer(s):</strong> These layers are the "brain" of the network. Neurons in hidden layers perform complex calculations on the input data, transforming it in various ways to find patterns and relationships. There can be one or many hidden layers, making the network capable of learning increasingly complex tasks.
+            </li>
+            <li>
+                <strong>Output Layer:</strong> This layer provides the final result or prediction of the network. For example, if the network is classifying images, the output layer might tell you if an image is a "cat" or "dog." If it's predicting a number, it will output that number.
+            </li>
+            <li>
+                <strong>Connections (Weights):</strong> Neurons in one layer are connected to neurons in the next layer. Each connection has a "weight," which determines how much influence one neuron's output has on the next. The network learns by adjusting these weights during a process called training.
+            </li>
+            <li>
+                <strong>Activation:</strong> When a neuron receives inputs from previous layers, it sums them up (each multiplied by its respective weight) and then applies an "activation function." This function decides if and how strongly the neuron "fires" or passes its signal forward, introducing non-linearity crucial for learning complex patterns.
+            </li>
+        </ul>
+        <p>The animation above shows data (the vibrant orange pulse) flowing from the input layer, through a hidden layer, and finally to the output layer. This is a simplified representation of how information is processed step-by-step within the network to arrive at a conclusion or prediction.</p>
+    </div>
+
+    <script>
+        const animContainer = document.getElementById('anim-container');
+        const dataPulse = document.getElementById('data-pulse');
+
+        const inputNeurons = Array.from(document.querySelectorAll('#input-layer-group .neuron'));
+        const hiddenNeurons = Array.from(document.querySelectorAll('#hidden-layer-group .neuron'));
+        const outputNeurons = Array.from(document.querySelectorAll('#output-layer-group .neuron'));
+
+        // Helper to get the center coordinates of a neuron relative to the animation container
+        function getNeuronCenter(neuronElement) {
+            const rect = neuronElement.getBoundingClientRect();
+            const containerRect = animContainer.getBoundingClientRect();
+            return {
+                x: (rect.left + rect.right) / 2 - containerRect.left,
+                y: (rect.top + rect.bottom) / 2 - containerRect.top
+            };
+        }
+
+        // Utility for creating delays in async functions
+        const delay = ms => new Promise(res => setTimeout(res, ms));
+
+        // Asynchronous function to animate a single data pulse
+        async function animatePulse() {
+            // 1. Initialize data pulse at a random input neuron
+            const startNeuron = inputNeurons[Math.floor(Math.random() * inputNeurons.length)];
+            const startPos = getNeuronCenter(startNeuron);
+
+            // Reset transition and position, make it invisible
+            dataPulse.style.transition = 'none';
+            dataPulse.style.opacity = '0';
+            // Offset by half of dataPulse size to center it
+            dataPulse.style.transform = `translate(${startPos.x - 7.5}px, ${startPos.y - 7.5}px)`; 
+
+            await delay(100); // Small delay to ensure reset takes effect before next animation
+
+            // 2. Make data pulse visible and start moving to a hidden neuron
+            dataPulse.style.transition = 'opacity 0.3s ease-out, transform 1.2s ease-in-out';
+            dataPulse.style.opacity = '1';
+
+            const targetHiddenNeuron = hiddenNeurons[Math.floor(Math.random() * hiddenNeurons.length)];
+            const targetHiddenPos = getNeuronCenter(targetHiddenNeuron);
+            dataPulse.style.transform = `translate(${targetHiddenPos.x - 7.5}px, ${targetHiddenPos.y - 7.5}px)`;
+            await delay(1200); // Wait for the transition to complete
+
+            // 3. Move from the hidden neuron to a random output neuron
+            dataPulse.style.transition = 'opacity 0.3s ease-out, transform 1.2s ease-in-out';
+            const targetOutputNeuron = outputNeurons[Math.floor(Math.random() * outputNeurons.length)];
+            const targetOutputPos = getNeuronCenter(targetOutputNeuron);
+            dataPulse.style.transform = `translate(${targetOutputPos.x - 7.5}px, ${targetOutputPos.y - 7.5}px)`;
+            await delay(1200); // Wait for this transition
+
+            // 4. Fade out the data pulse
+            dataPulse.style.transition = 'opacity 0.5s ease-out';
+            dataPulse.style.opacity = '0';
+            await delay(500); // Wait for fade out
+
+            // 5. Short pause before looping the animation
+            await delay(500);
+            animatePulse(); // Restart the animation
+        }
+
+        // Start the animation once the DOM is fully loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            animatePulse();
+        });
+    </script>
+</body>
+</html>

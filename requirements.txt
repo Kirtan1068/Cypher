@@ -1,0 +1,49 @@
+# Core AI & LLM
+openai
+google-genai
+
+# Memory & Intelligence
+mem0ai
+qdrant-client>=1.7.0
+
+# Google Cloud Speech-to-Text (Optional - will fallback to free API if not configured)
+google-cloud-speech
+
+# Streaming STT (Whisper)
+faster-whisper
+ctranslate2
+
+# Audio Processing
+sounddevice
+numpy
+edge-tts
+pydub
+av  # PyAV for audio decoding
+onnxruntime
+scipy
+librosa
+mediapipe
+
+# GUI
+pyside6
+qasync
+pillow
+
+# Utilities
+python-dotenv
+psutil
+opencv-contrib-python
+
+# Automation
+pyautogui
+pyperclip
+playwright
+autogen-agentchat
+
+# Additional Tools
+screen-brightness-control
+pytesseract
+deep-translator
+requests
+pyttsx3
+watchdog

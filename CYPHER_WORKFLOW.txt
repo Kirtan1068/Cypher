@@ -1,0 +1,334 @@
+================================================================================
+                        CYPHER AI — WORKFLOW & TECH STACK
+                        Comprehensive Reference Document
+================================================================================
+
+Created: March 2026
+Author: Development Team
+Version: Phase 5 (Current)
+
+
+================================================================================
+1. WHAT IS CYPHER?
+================================================================================
+
+Cypher is a real-time, voice-controlled AI desktop assistant built in Python.
+It listens to your voice, understands natural language (including Hinglish),
+executes system actions, and speaks back — like a local Jarvis/Alexa.
+
+Key traits:
+  • Fully local audio pipeline (no cloud streaming)
+  • Event-driven architecture with a 5-state conversation engine
+  • Interruption detection (you can cut Cypher off mid-sentence)
+  • Multilingual support (English, Hindi, Hinglish)
+  • System automation (open apps, files, web searches, media control)
+
+
+================================================================================
+2. HIGH-LEVEL ARCHITECTURE
+================================================================================
+
+  ┌─────────────────────────────────────────────────────────────┐
+  │                      main.py (Entry Point)                  │
+  │  PySide6 QApplication + qasync event loop                   │
+  │  ├── MascotWindow (UI)                                      │
+  │  └── CypherAgent (Core Agent)                               │
+  └─────────────────────────────────────────────────────────────┘
+                              │
+                ┌─────────────┼─────────────┐
+                ▼             ▼             ▼
+        ConversationEngine   Brain         ActionHandler
+        (State Machine)      (LLM)         (System Actions)
+                │             │             │
+         ┌──────┤        ┌────┤        ┌────┤
+         ▼      ▼        ▼    ▼        ▼    ▼
+      LocalAudio SileroVAD  Gemini  Memory  Web/File/App
+      (sounddevice)        (2.5     (Mem0 + Media/System
+                            Flash)  Qdrant) Actions
+
+
+================================================================================
+3. TECH STACK — COMPONENT BY COMPONENT
+================================================================================
+
+────────────────────────────────────────────────────────────────────────────────
+ COMPONENT          │ TECH USED                 │ FILE(S)
+────────────────────────────────────────────────────────────────────────────────
+ Entry Point        │ PySide6 + qasync          │ src/main.py
+                    │ (Qt event loop + asyncio)  │
+────────────────────────────────────────────────────────────────────────────────
+ UI / Mascot        │ PySide6 (QWidget)         │ src/ui/window.py
+                    │ QSS stylesheets            │ src/ui/styles_light.qss
+────────────────────────────────────────────────────────────────────────────────
+ Conversation       │ Custom Python state        │ src/core/conversation_engine.py
+ Engine             │ machine (5 states:         │
+                    │ IDLE→ATTENTION→LISTENING    │
+                    │ →THINKING→SPEAKING)         │
+────────────────────────────────────────────────────────────────────────────────
+ Audio I/O          │ sounddevice (PortAudio)    │ src/senses/local_audio.py
+                    │ 16kHz, mono, int16 PCM     │
+────────────────────────────────────────────────────────────────────────────────
+ Voice Activity     │ Silero VAD (ONNX model)    │ src/senses/silero_vad.py
+ Detection (VAD)    │ + SimpleVAD (energy-based   │ src/senses/simple_vad.py
+                    │   fallback)                 │
+────────────────────────────────────────────────────────────────────────────────
+ Speech-to-Text     │ Google Free STT            │ src/plugins/free_plugins.py
+ (STT)              │ (SpeechRecognition lib)    │ (GoogleSTT class)
+                    │ Fallback: Google Cloud      │
+                    │ Previously: Faster-Whisper  │ src/senses/faster_whisper_stt.py
+                    │ (still available as option) │
+────────────────────────────────────────────────────────────────────────────────
+ Text-to-Speech     │ Edge TTS (free, async)     │ src/plugins/free_plugins.py
+ (TTS)              │ Multilingual voices         │ (FreeTTS class)
+                    │ Optional: Chatterbox TTS    │ src/senses/chatterbox_tts.py
+                    │ (premium, needs HF token)   │
+────────────────────────────────────────────────────────────────────────────────
+ LLM / Brain        │ Google Gemini 2.5 Flash    │ src/brain/llm.py
+                    │ (via google-generativeai)   │
+                    │ 3-Layer pipeline:           │
+                    │  L1: Intent Classification  │ src/policy/intent.py
+                    │  L2: Local Reasoning        │ src/brain/local.py
+                    │  L3: Gemini API call        │
+────────────────────────────────────────────────────────────────────────────────
+ Memory             │ Mem0 + Qdrant (local)      │ src/brain/memory.py
+                    │ Singleton pattern           │
+                    │ Embeddings: text-embedding-005│
+                    │ Vector store: ~/.cypher/     │
+────────────────────────────────────────────────────────────────────────────────
+ Actions /          │ Custom ActionHandler        │ src/tools/actions.py
+ System Control     │ Sub-modules:                │
+                    │  • Web actions              │ src/tools/web_actions.py
+                    │  • File actions             │ src/tools/file_actions.py
+                    │  • Media actions            │ src/tools/media_actions.py
+                    │  • App automation           │ src/tools/app_automation.py
+                    │  • System actions           │ src/tools/system_actions.py
+────────────────────────────────────────────────────────────────────────────────
+ Vision             │ MediaPipe (DISABLED)        │ src/senses/multipipe_vision.py
+                    │ Python 3.11+ compat issue   │ src/senses/vision.py
+────────────────────────────────────────────────────────────────────────────────
+ Wake Word          │ Custom keyword detection    │ src/senses/wake_word.py
+                    │ Keywords: "cypher", "cyber" │
+────────────────────────────────────────────────────────────────────────────────
+ Intelligence       │ Context engine              │ src/intelligence/context_engine.py
+                    │ Knowledge base              │ src/intelligence/knowledge_base.py
+                    │ File intelligence            │ src/intelligence/file_intelligence.py
+────────────────────────────────────────────────────────────────────────────────
+ Security           │ Action sandboxing           │ src/security/
+────────────────────────────────────────────────────────────────────────────────
+
+
+================================================================================
+4. CONVERSATION FLOW (How a Voice Command Works)
+================================================================================
+
+Step 1: AUDIO CAPTURE
+  └── sounddevice captures 16kHz mono PCM via local_audio.py
+  └── Frames are fed to ConversationEngine._audio_loop()
+
+Step 2: VAD (Voice Activity Detection)
+  └── Silero VAD checks each frame for speech
+  └── If speech detected for 3+ frames → start collecting audio
+  └── If silence for 12+ frames → emit USER_FINISHED_SPEAKING event
+
+Step 3: STT (Speech-to-Text)
+  └── Google Free STT receives raw PCM bytes
+  └── Runs in background thread via asyncio.to_thread()
+  └── Returns (transcript, detected_language)
+
+Step 4: WAKE WORD CHECK
+  └── Agent checks if transcript contains "cypher" / "cyber" etc.
+  └── Or if session is still active (30-second timeout)
+  └── If no wake word AND no active session → IGNORE
+
+Step 5: BRAIN PROCESSING (3-Layer Pipeline)
+  └── Layer 1: IntentClassifier (regex/rule-based, instant)
+  └── Layer 2: LocalBrain (context, pronouns, cached answers)
+  └── Layer 3: Gemini 2.5 Flash API (if L1/L2 can't handle it)
+      └── Rate-limited to 10 calls/hour
+      └── Results cached by hash
+
+Step 6: ACTION EXECUTION
+  └── Brain returns JSON: {reply, emotion, action, params}
+  └── ActionHandler dispatches: open_app, web_search, play_music, etc.
+
+Step 7: TTS RESPONSE
+  └── Edge TTS synthesizes reply with multilingual voice
+  └── Audio plays through ConversationEngine.play_audio()
+  └── During playback: VAD monitors for interruptions
+  └── If user speaks → cancel audio, emit USER_INTERRUPTED
+
+Step 8: STATE TRANSITIONS
+  IDLE → LISTENING (speech detected)
+  LISTENING → THINKING (silence after speech)
+  THINKING → SPEAKING (TTS starts)
+  SPEAKING → IDLE (TTS done)
+  SPEAKING → LISTENING (user interrupts)
+
+
+================================================================================
+5. ISSUES FACED & HOW THEY WERE RESOLVED
+================================================================================
+
+──── Issue #1: CUDA DLL Missing (cublas64_12.dll) ────────────────────────────
+  WHAT: Faster-Whisper tried to use GPU but cublas64_12.dll was missing
+        on Windows, causing silent transcription failures.
+  WHERE: src/senses/faster_whisper_stt.py
+  FIX: Forced device="cpu" in agent.py initialization.
+  STATUS: ✅ Resolved. Later switched to Google Free STT entirely.
+
+──── Issue #2: SileroVAD Signature Mismatch ──────────────────────────────────
+  WHAT: ConversationEngine passed (audio_chunk, sample_rate) to
+        SileroVAD.is_speech(), but it only accepted (audio_chunk).
+  WHERE: src/senses/silero_vad.py, line ~70
+  FIX: Updated is_speech() signature to accept sample_rate parameter.
+  STATUS: ✅ Resolved.
+
+──── Issue #3: Qdrant Database Lock Conflicts ────────────────────────────────
+  WHAT: Multiple MemorySystem instances tried to access the local
+        Qdrant database simultaneously, causing lock errors.
+  WHERE: src/brain/memory.py
+  FIX: Implemented Singleton pattern using __new__() method.
+  STATUS: ✅ Resolved.
+
+──── Issue #4: Brain.api_key AttributeError ──────────────────────────────────
+  WHAT: Brain.__init__() used api_key as a local variable but
+        think() referenced self.api_key which didn't exist.
+  WHERE: src/brain/llm.py, lines 25-29, 78
+  FIX: Added self.api_key = api_key in __init__().
+  STATUS: ✅ Resolved.
+
+──── Issue #5: Missing traceback Import ──────────────────────────────────────
+  WHAT: agent.py error handlers called traceback.print_exc() but
+        traceback was never imported, masking the real error.
+  WHERE: src/agent.py
+  FIX: Added import traceback at the top of the file.
+  STATUS: ✅ Resolved.
+
+──── Issue #6: Brain.chat AttributeError ─────────────────────────────────────
+  WHAT: think() called self.chat.send_message() but self.chat was
+        never initialized. The model was created but no chat session
+        was started.
+  WHERE: src/brain/llm.py, line 151
+  FIX: Added self.chat = self.model.start_chat() in __init__().
+  STATUS: ✅ Resolved (this session).
+
+──── Issue #7: text-embedding-004 Not Found ──────────────────────────────────
+  WHAT: Mem0 tried to use "models/text-embedding-004" for embeddings
+        but this model was removed from the Gemini v1beta API.
+  WHERE: src/brain/memory.py, line 47
+  FIX: Updated to "models/text-embedding-005".
+  STATUS: ✅ Resolved (this session).
+
+──── Issue #8: MediaPipe Python Incompatibility ──────────────────────────────
+  WHAT: MediaPipe vision features don't work on Python 3.11+
+        (missing 'solutions' module).
+  WHERE: src/senses/multipipe_vision.py
+  FIX: Vision is disabled gracefully with a warning log.
+        Need Python 3.10 or lower for full MediaPipe support.
+  STATUS: ⚠️ Known limitation. Vision disabled.
+
+──── Issue #9: Chatterbox TTS Requires HuggingFace Token ─────────────────────
+  WHAT: Chatterbox TTS model download requires HuggingFace
+        authentication (HF_TOKEN).
+  WHERE: src/senses/chatterbox_tts.py
+  FIX: Run "huggingface-cli login" and provide token.
+        System gracefully falls back to Edge TTS if unavailable.
+  STATUS: ⚠️ Optional. Works without it (uses Edge TTS).
+
+──── Issue #10: Google Free STT "No Speech Recognized" ───────────────────────
+  WHAT: Short or quiet utterances frequently return empty results
+        from the free Google STT API.
+  WHERE: src/plugins/free_plugins.py (GoogleSTT._recognize_free)
+  FIX: Speak clearly and at normal volume. VAD sensitivity can
+        be tuned via SPEECH_THRESHOLD and SILENCE_THRESHOLD in
+        conversation_engine.py.
+  STATUS: ⚠️ Known behavior with free API. Speak clearly.
+
+──── Issue #11: google.generativeai Deprecation Warning ──────────────────────
+  WHAT: The google.generativeai package shows a FutureWarning
+        about switching to google.genai.
+  WHERE: src/brain/llm.py, line 8
+  FIX: Migration to google.genai SDK planned for future phase.
+  STATUS: ⚠️ Works fine currently, cosmetic warning only.
+
+
+================================================================================
+6. ENVIRONMENT & DEPENDENCIES
+================================================================================
+
+  Python Version:   3.11 (virtual env: cypher_env)
+  Virtual Env:      c:\projects\Cypher\cypher_env
+  Run Command:      cypher_env\Scripts\python.exe src\main.py
+
+  Key Dependencies:
+    • PySide6           — Qt6 GUI framework
+    • qasync            — Bridges Qt event loop with asyncio
+    • sounddevice       — Audio I/O (PortAudio wrapper)
+    • SpeechRecognition — Free Google STT
+    • edge-tts          — Microsoft Edge TTS (free, async)
+    • google-generativeai — Gemini LLM API
+    • mem0ai            — Memory management
+    • qdrant-client     — Vector database (local mode)
+    • faster-whisper    — Local Whisper STT (optional, available)
+    • chatterbox-tts    — Premium TTS (optional, needs HF token)
+    • silero-vad        — Voice activity detection (ONNX)
+    • numpy             — Audio data processing
+
+  Environment Variables (.env):
+    • GOOGLE_API_KEY    — Gemini API key (required)
+    • GEMINI_API_KEY    — Alternative Gemini key
+    • HF_TOKEN          — HuggingFace token (optional, for Chatterbox)
+
+
+================================================================================
+7. FILE STRUCTURE
+================================================================================
+
+  c:\projects\Cypher\
+  ├── src\
+  │   ├── main.py                    ← Entry point
+  │   ├── agent.py                   ← Core agent (event handlers)
+  │   ├── gui.py                     ← Legacy GUI
+  │   ├── core\
+  │   │   └── conversation_engine.py ← State machine + audio loop
+  │   ├── brain\
+  │   │   ├── llm.py                 ← Gemini Brain (3-layer)
+  │   │   ├── memory.py              ← Mem0 + Qdrant (Singleton)
+  │   │   ├── local.py               ← Local reasoning layer
+  │   │   ├── action_mapper.py       ← Action optimization
+  │   │   └── response_templates.py  ← Template responses
+  │   ├── senses\
+  │   │   ├── local_audio.py         ← Mic/speaker I/O
+  │   │   ├── silero_vad.py          ← Voice activity detection
+  │   │   ├── simple_vad.py          ← Energy-based VAD fallback
+  │   │   ├── faster_whisper_stt.py  ← Local Whisper STT
+  │   │   ├── chatterbox_tts.py      ← Premium TTS
+  │   │   ├── wake_word.py           ← Keyword detection
+  │   │   └── multipipe_vision.py    ← MediaPipe vision (disabled)
+  │   ├── plugins\
+  │   │   └── free_plugins.py        ← Google STT + Edge TTS
+  │   ├── tools\
+  │   │   ├── actions.py             ← ActionHandler dispatcher
+  │   │   ├── web_actions.py         ← Browser/search commands
+  │   │   ├── file_actions.py        ← File operations
+  │   │   ├── media_actions.py       ← Music/video control
+  │   │   ├── app_automation.py      ← Application control
+  │   │   └── system_actions.py      ← System commands
+  │   ├── policy\
+  │   │   └── intent.py              ← Rule-based intent classifier
+  │   ├── intelligence\
+  │   │   ├── context_engine.py      ← Contextual understanding
+  │   │   ├── knowledge_base.py      ← Knowledge retrieval
+  │   │   └── file_intelligence.py   ← File content analysis
+  │   ├── security\                  ← Action sandboxing
+  │   └── ui\
+  │       ├── window.py              ← PySide6 mascot window
+  │       └── styles_light.qss       ← Qt stylesheet
+  ├── cypher_env\                    ← Python 3.11 virtual env
+  ├── requirements.txt
+  └── .env                           ← API keys
+
+
+================================================================================
+                              END OF DOCUMENT
+================================================================================
