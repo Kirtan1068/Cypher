@@ -10,7 +10,7 @@ Talk to your computer in **English, Hindi or Hinglish**. Cypher understands you,
 ![Gemini](https://img.shields.io/badge/Gemini-2.5_Flash-8E75B2?style=for-the-badge&logo=googlegemini&logoColor=white)
 ![Qt](https://img.shields.io/badge/PySide6-Qt-41CD52?style=for-the-badge&logo=qt&logoColor=white)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6?style=for-the-badge&logo=windows&logoColor=white)
-![Status](https://img.shields.io/badge/Status-In_Development-f0883e?style=for-the-badge)
+
 
 </div>
 
